@@ -28,6 +28,123 @@
             background: #000;
         }
 
+        .offer-tools {
+            position: fixed;
+            z-index: 2;
+            top: 20px;
+            right: 24px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .tool-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 40px;
+            padding: 0 13px;
+            border: 1px solid #252525;
+            border-radius: 12px;
+            background: #090909;
+            color: #e8e8e8;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            transition: border-color 150ms ease, background 150ms ease;
+        }
+
+        .tool-button:hover,
+        .tool-button[aria-expanded="true"] {
+            border-color: #087c48;
+            background: #0b1710;
+        }
+
+        .tool-button svg {
+            width: 17px;
+            height: 17px;
+            color: #00c76a;
+        }
+
+        .tool-popover {
+            position: absolute;
+            top: 48px;
+            right: 0;
+            width: min(320px, calc(100vw - 32px));
+            padding: 15px;
+            border: 1px solid #242424;
+            border-radius: 14px;
+            background: #0b0b0b;
+            box-shadow: 0 12px 36px rgb(0 0 0 / 60%);
+        }
+
+        .tool-popover[hidden] {
+            display: none;
+        }
+
+        .search-input,
+        .filter-select {
+            width: 100%;
+            min-height: 40px;
+            padding: 0 11px;
+            border: 1px solid #2a2a2a;
+            border-radius: 9px;
+            outline: none;
+            background: #050505;
+            color: #f5f5f5;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            border-color: #00a857;
+        }
+
+        .filter-field {
+            display: grid;
+            gap: 7px;
+            margin-bottom: 13px;
+            color: #b7b7b7;
+            font-size: 12px;
+        }
+
+        .filter-field:last-of-type {
+            margin-bottom: 15px;
+        }
+
+        .reset-filters {
+            width: 100%;
+            min-height: 36px;
+            border: 1px solid #252525;
+            border-radius: 9px;
+            background: transparent;
+            color: #00c76a;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .reset-filters:hover {
+            background: #0b1710;
+        }
+
+        .empty-state {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: calc(100% - 32px);
+            margin: 0;
+            color: #858585;
+            font-size: 14px;
+            text-align: center;
+            transform: translate(-50%, -50%);
+        }
+
+        .empty-state[hidden] {
+            display: none;
+        }
+
         .notification-feed {
             position: fixed;
             right: 24px;
@@ -51,6 +168,10 @@
             background: #050505;
             box-shadow: 0 12px 40px rgb(0 0 0 / 55%);
             animation: popup-in 420ms cubic-bezier(.2, .8, .2, 1) both;
+        }
+
+        .offer-card[hidden] {
+            display: none;
         }
 
         .offer-card.is-leaving {
@@ -169,6 +290,11 @@
         }
 
         @media (max-width: 520px) {
+            .offer-tools {
+                top: 16px;
+                right: 16px;
+            }
+
             .notification-feed {
                 right: 16px;
                 bottom: 16px;
@@ -187,6 +313,11 @@
 
             .gift-details {
                 font-size: 12px;
+            }
+
+            .tool-button {
+                min-height: 38px;
+                padding: 0 11px;
             }
         }
 
@@ -248,10 +379,55 @@
     </style>
 </head>
 <body>
+    <div class="offer-tools" role="group" aria-label="Поиск и фильтры">
+        <button class="tool-button" id="search-toggle" type="button" aria-expanded="false" aria-controls="search-panel">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/>
+                <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>Поиск</span>
+        </button>
+        <button class="tool-button" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6h16M7 12h10m-7 6h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="8" cy="6" r="1.5" fill="#090909" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="15" cy="12" r="1.5" fill="#090909" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <span>Фильтр</span>
+        </button>
+
+        <form class="tool-popover" id="search-panel" role="search" hidden>
+            <input class="search-input" id="offer-search" type="search" placeholder="Название, коллекция, модель..." aria-label="Поиск по предложениям">
+        </form>
+
+        <div class="tool-popover" id="filter-panel" aria-label="Фильтры предложений" hidden>
+            <label class="filter-field">
+                Минимальная выгода
+                <select class="filter-select" id="minimum-discount">
+                    <option value="0">Любая</option>
+                    <option value="10">От 10%</option>
+                    <option value="15">От 15%</option>
+                    <option value="20">От 20%</option>
+                </select>
+            </label>
+            <label class="filter-field">
+                Максимальная цена
+                <select class="filter-select" id="maximum-price">
+                    <option value="Infinity">Любая</option>
+                    <option value="100">До 100 TON</option>
+                    <option value="150">До 150 TON</option>
+                    <option value="200">До 200 TON</option>
+                </select>
+            </label>
+            <button class="reset-filters" id="reset-filters" type="button">Сбросить фильтры</button>
+        </div>
+    </div>
+
+    <p class="empty-state" id="empty-state" aria-live="polite" hidden>По вашему запросу предложений нет</p>
     <main class="notification-feed" id="notification-feed" aria-label="Найденные предложения"></main>
 
     <template id="offer-template">
-        <article class="offer-card" aria-label="Выгодное предложение">
+        <article class="offer-card" aria-label="Выгодное предложение" data-discount="18.5" data-price="120">
             <div class="offer-heading">
                 <svg class="bolt" viewBox="0 0 28 32" fill="none" aria-hidden="true">
                     <path d="M16.8 2.5 4 17h8l-1 12.5L24 14h-8l.8-11.5Z"
@@ -290,9 +466,69 @@
     <script>
         const feed = document.querySelector("#notification-feed");
         const template = document.querySelector("#offer-template");
+        const searchToggle = document.querySelector("#search-toggle");
+        const filterToggle = document.querySelector("#filter-toggle");
+        const searchPanel = document.querySelector("#search-panel");
+        const filterPanel = document.querySelector("#filter-panel");
+        const searchInput = document.querySelector("#offer-search");
+        const minimumDiscount = document.querySelector("#minimum-discount");
+        const maximumPrice = document.querySelector("#maximum-price");
+        const emptyState = document.querySelector("#empty-state");
         const visibleLimit = 2;
         const popupInterval = 3600;
         const popupDuration = 6600;
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLocaleLowerCase("ru");
+            const minimum = Number(minimumDiscount.value);
+            const maximum = Number(maximumPrice.value);
+            let visibleCount = 0;
+
+            for (const card of feed.children) {
+                const matchesSearch = card.textContent.toLocaleLowerCase("ru").includes(query);
+                const matchesDiscount = Number(card.dataset.discount) >= minimum;
+                const matchesPrice = Number(card.dataset.price) <= maximum;
+                card.hidden = !(matchesSearch && matchesDiscount && matchesPrice);
+
+                if (!card.hidden) {
+                    visibleCount += 1;
+                }
+            }
+
+            emptyState.hidden = feed.children.length === 0 || visibleCount > 0;
+        }
+
+        function setPanel(panel, button, isOpen) {
+            panel.hidden = !isOpen;
+            button.setAttribute("aria-expanded", String(isOpen));
+        }
+
+        searchToggle.addEventListener("click", () => {
+            const isOpen = searchPanel.hidden;
+            setPanel(filterPanel, filterToggle, false);
+            setPanel(searchPanel, searchToggle, isOpen);
+
+            if (isOpen) {
+                searchInput.focus();
+            }
+        });
+
+        filterToggle.addEventListener("click", () => {
+            const isOpen = filterPanel.hidden;
+            setPanel(searchPanel, searchToggle, false);
+            setPanel(filterPanel, filterToggle, isOpen);
+        });
+
+        searchInput.addEventListener("input", applyFilters);
+        minimumDiscount.addEventListener("change", applyFilters);
+        maximumPrice.addEventListener("change", applyFilters);
+
+        document.querySelector("#reset-filters").addEventListener("click", () => {
+            minimumDiscount.value = "0";
+            maximumPrice.value = "Infinity";
+            searchInput.value = "";
+            applyFilters();
+        });
 
         function showOffer() {
             const card = template.content.firstElementChild.cloneNode(true);
@@ -301,6 +537,8 @@
             while (feed.children.length > visibleLimit) {
                 feed.firstElementChild.remove();
             }
+
+            applyFilters();
 
             window.setTimeout(() => {
                 card.classList.add("is-leaving");
