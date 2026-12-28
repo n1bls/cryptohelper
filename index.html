@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Выгодное предложение — NFT Gift</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #000;
+            color: #f5f5f5;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: grid;
+            place-items: center;
+            background: #000;
+        }
+
+        .offer-card {
+            width: min(100%, 720px);
+            padding: 22px 20px 18px;
+            border: 1px solid #202020;
+            border-radius: 22px;
+            background: #000;
+        }
+
+        .offer-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #f5f5f5;
+            font-size: 19px;
+            font-weight: 650;
+            line-height: 1.3;
+        }
+
+        .bolt {
+            flex: 0 0 auto;
+            width: 28px;
+            height: 32px;
+            color: #00c76a;
+        }
+
+        .badge {
+            margin-left: auto;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #002411;
+            color: #00c76a;
+            font-size: 15px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .price {
+            margin: 15px 0 5px;
+            font-size: 36px;
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+
+        .caption {
+            margin: 14px 0 25px;
+            color: #a4a4a4;
+            font-size: 18px;
+            line-height: 1.4;
+        }
+
+        hr {
+            height: 1px;
+            margin: 0;
+            border: 0;
+            background: #171717;
+        }
+
+        .gift-title {
+            margin: 30px 0 18px;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .gift-details {
+            margin: 0 0 42px;
+            padding-left: 28px;
+            font-size: 21px;
+            line-height: 1.48;
+        }
+
+        .gift-details li {
+            padding-left: 0;
+        }
+
+        .profit {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            margin: 38px 0 22px;
+            padding: 0 0 0 56px;
+            font-size: 21px;
+            line-height: 1.4;
+        }
+
+        .profit-label {
+            color: #a4a4a4;
+        }
+
+        .profit-value {
+            color: #f5f5f5;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .disclaimer {
+            margin: 0 0 0 56px;
+            color: #a4a4a4;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 14px;
+            }
+
+            .offer-card {
+                padding: 18px 16px;
+                border-radius: 18px;
+            }
+
+            .offer-heading {
+                gap: 8px;
+                font-size: 16px;
+            }
+
+            .bolt {
+                width: 24px;
+                height: 28px;
+            }
+
+            .badge {
+                padding: 4px 9px;
+                font-size: 13px;
+            }
+
+            .price {
+                font-size: 32px;
+            }
+
+            .caption {
+                font-size: 16px;
+            }
+
+            .gift-title {
+                font-size: 20px;
+            }
+
+            .gift-details {
+                margin-bottom: 30px;
+                padding-left: 24px;
+                font-size: 17px;
+                line-height: 1.55;
+            }
+
+            .profit {
+                gap: 10px;
+                margin-top: 28px;
+                padding-left: 12px;
+                font-size: 16px;
+            }
+
+            .disclaimer {
+                margin-left: 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="offer-card" aria-labelledby="offer-heading">
+        <div class="offer-heading" id="offer-heading">
+            <svg class="bolt" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+                <path d="M16.8 2.5 4 17h8l-1 12.5L24 14h-8l.8-11.5Z"
+                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Найдено выгодное предложение</span>
+            <span class="badge">+18.5%</span>
+        </div>
+
+        <p class="price">120 TON</p>
+        <p class="caption">Цена выставленного подарка</p>
+
+        <hr>
+
+        <section aria-labelledby="gift-title">
+            <h1 class="gift-title" id="gift-title">NFT Gift — Example</h1>
+            <ul class="gift-details">
+                <li>Коллекция: Example Collection</li>
+                <li>Модель: Model A</li>
+                <li>Фон: Purple</li>
+                <li>Средняя цена продаж: 148 TON</li>
+                <li>Последние продажи: 145 / 150 / 147 TON</li>
+            </ul>
+        </section>
+
+        <hr>
+
+        <p class="profit">
+            <span class="profit-label">Ожидаемая чистая прибыль</span>
+            <strong class="profit-value">+22.2 TON</strong>
+        </p>
+        <p class="disclaimer">Демонстрационные данные, не реальное предложение.</p>
+    </main>
+</body>
+</html>
