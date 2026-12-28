@@ -32,9 +32,12 @@
             position: fixed;
             z-index: 2;
             top: 20px;
-            right: 24px;
+            left: 50%;
             display: flex;
+            align-items: flex-start;
             gap: 8px;
+            width: min(560px, calc(100vw - 32px));
+            transform: translateX(-50%);
         }
 
         .tool-button {
@@ -66,6 +69,23 @@
             color: #00c76a;
         }
 
+        .search-bar {
+            position: relative;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            left: 13px;
+            width: 17px;
+            height: 17px;
+            color: #858585;
+            pointer-events: none;
+            transform: translateY(-50%);
+        }
+
         .tool-popover {
             position: absolute;
             top: 48px;
@@ -82,7 +102,6 @@
             display: none;
         }
 
-        .search-input,
         .filter-select {
             width: 100%;
             min-height: 40px;
@@ -94,6 +113,23 @@
             color: #f5f5f5;
             font: inherit;
             font-size: 14px;
+        }
+
+        .search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 0 12px 0 39px;
+            border: 1px solid #252525;
+            border-radius: 12px;
+            outline: none;
+            background: #090909;
+            color: #f5f5f5;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .search-input::placeholder {
+            color: #858585;
         }
 
         .search-input:focus,
@@ -145,17 +181,29 @@
             display: none;
         }
 
+        .feed-status {
+            position: fixed;
+            top: 72px;
+            left: 24px;
+            margin: 0;
+            color: #777;
+            font-size: 12px;
+        }
+
         .notification-feed {
             position: fixed;
+            top: 82px;
             right: 24px;
             bottom: 24px;
             display: flex;
-            flex-direction: column-reverse;
+            flex-direction: column;
             align-items: flex-end;
             gap: 12px;
             width: min(390px, calc(100vw - 32px));
-            max-height: calc(100vh - 48px);
-            pointer-events: none;
+            overflow-y: auto;
+            padding: 0 4px 4px 0;
+            scrollbar-color: #292929 transparent;
+            scrollbar-width: thin;
         }
 
         .offer-card {
@@ -292,15 +340,20 @@
         @media (max-width: 520px) {
             .offer-tools {
                 top: 16px;
-                right: 16px;
+                width: calc(100vw - 32px);
             }
 
             .notification-feed {
+                top: 68px;
                 right: 16px;
                 bottom: 16px;
                 width: calc(100vw - 32px);
-                max-height: calc(100vh - 32px);
                 gap: 10px;
+            }
+
+            .feed-status {
+                top: 62px;
+                left: 16px;
             }
 
             .offer-card {
@@ -319,13 +372,18 @@
                 min-height: 38px;
                 padding: 0 11px;
             }
+
+            .search-input {
+                min-height: 38px;
+                font-size: 12px;
+            }
         }
 
         @media (max-height: 640px) {
             .notification-feed {
+                top: 68px;
                 right: 16px;
                 bottom: 12px;
-                max-height: calc(100vh - 24px);
                 gap: 8px;
             }
 
@@ -380,13 +438,13 @@
 </head>
 <body>
     <div class="offer-tools" role="group" aria-label="Поиск и фильтры">
-        <button class="tool-button" id="search-toggle" type="button" aria-expanded="false" aria-controls="search-panel">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <form class="search-bar" id="search-panel" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/>
                 <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
-            <span>Поиск</span>
-        </button>
+            <input class="search-input" id="offer-search" type="search" placeholder="Поиск по предложениям..." aria-label="Поиск по предложениям">
+        </form>
         <button class="tool-button" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M4 6h16M7 12h10m-7 6h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -395,10 +453,6 @@
             </svg>
             <span>Фильтр</span>
         </button>
-
-        <form class="tool-popover" id="search-panel" role="search" hidden>
-            <input class="search-input" id="offer-search" type="search" placeholder="Название, коллекция, модель..." aria-label="Поиск по предложениям">
-        </form>
 
         <div class="tool-popover" id="filter-panel" aria-label="Фильтры предложений" hidden>
             <label class="filter-field">
@@ -419,137 +473,298 @@
                     <option value="200">До 200 TON</option>
                 </select>
             </label>
+            <label class="filter-field">
+                Сортировка
+                <select class="filter-select" id="sort-order">
+                    <option value="newest">Сначала новые</option>
+                    <option value="price-asc">Цена подарка: дешевле</option>
+                    <option value="price-desc">Цена подарка: дороже</option>
+                    <option value="average-desc">Средняя цена продаж: выше</option>
+                    <option value="discount-desc">Выгода: больше</option>
+                    <option value="profit-desc">Прибыль: выше</option>
+                </select>
+            </label>
             <button class="reset-filters" id="reset-filters" type="button">Сбросить фильтры</button>
         </div>
     </div>
 
+    <p class="feed-status" id="feed-status" aria-live="polite"></p>
     <p class="empty-state" id="empty-state" aria-live="polite" hidden>По вашему запросу предложений нет</p>
     <main class="notification-feed" id="notification-feed" aria-label="Найденные предложения"></main>
 
     <template id="offer-template">
-        <article class="offer-card" aria-label="Выгодное предложение" data-discount="18.5" data-price="120">
+        <article class="offer-card" aria-label="Выгодное предложение">
             <div class="offer-heading">
                 <svg class="bolt" viewBox="0 0 28 32" fill="none" aria-hidden="true">
                     <path d="M16.8 2.5 4 17h8l-1 12.5L24 14h-8l.8-11.5Z"
                           stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <span>Найдено выгодное предложение</span>
-                <span class="badge">+18.5%</span>
+                <span class="badge"></span>
             </div>
 
-            <p class="price">120 TON</p>
+            <p class="price"></p>
             <p class="caption">Цена выставленного подарка</p>
 
             <hr>
 
             <section>
-                <h2 class="gift-title">NFT Gift — Example</h2>
-                <ul class="gift-details">
-                    <li>Коллекция: Example Collection</li>
-                    <li>Модель: Model A</li>
-                    <li>Фон: Purple</li>
-                    <li>Средняя цена продаж: 148 TON</li>
-                    <li>Последние продажи: 145 / 150 / 147 TON</li>
-                </ul>
+                <h2 class="gift-title"></h2>
+                <ul class="gift-details"></ul>
             </section>
 
             <hr>
 
             <p class="profit">
-                <span class="profit-label">Ожидаемая чистая прибыль</span>
-                <strong class="profit-value">+22.2 TON</strong>
+                <span class="profit-label">Разница с флором, до комиссий</span>
+                <strong class="profit-value"></strong>
             </p>
-            <p class="disclaimer">Демонстрационные данные, не реальное предложение.</p>
+            <p class="disclaimer"></p>
         </article>
     </template>
 
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script>
+        const demoOffers = [
+            {
+                id: "demo-1",
+                title: "NFT Gift — Example",
+                collection: "Example Collection",
+                model: "Model A",
+                backdrop: "Purple",
+                price: 120,
+                floor: 148,
+                discount: 18.9,
+                profit: 22.2,
+                createdAt: 5,
+                demo: true
+            },
+            {
+                id: "demo-2",
+                title: "Space Paws",
+                collection: "Cosmic Collection",
+                model: "Comet",
+                backdrop: "Blue",
+                price: 90,
+                floor: 118,
+                discount: 23.7,
+                profit: 20.4,
+                createdAt: 4,
+                demo: true
+            },
+            {
+                id: "demo-3",
+                title: "Retro Duck",
+                collection: "Retro Friends",
+                model: "Pilot",
+                backdrop: "Sunset",
+                price: 175,
+                floor: 198,
+                discount: 11.6,
+                profit: 14.8,
+                createdAt: 3,
+                demo: true
+            },
+            {
+                id: "demo-4",
+                title: "Pixel Fox",
+                collection: "Pixel Animals",
+                model: "Neon",
+                backdrop: "Mint",
+                price: 65,
+                floor: 82,
+                discount: 20.7,
+                profit: 14.9,
+                createdAt: 2,
+                demo: true
+            },
+            {
+                id: "demo-5",
+                title: "Golden Ticket",
+                collection: "Lucky Series",
+                model: "Classic",
+                backdrop: "Gold",
+                price: 240,
+                floor: 310,
+                discount: 22.6,
+                profit: 53,
+                createdAt: 1,
+                demo: true
+            }
+        ];
+
         const feed = document.querySelector("#notification-feed");
         const template = document.querySelector("#offer-template");
-        const searchToggle = document.querySelector("#search-toggle");
         const filterToggle = document.querySelector("#filter-toggle");
-        const searchPanel = document.querySelector("#search-panel");
         const filterPanel = document.querySelector("#filter-panel");
         const searchInput = document.querySelector("#offer-search");
         const minimumDiscount = document.querySelector("#minimum-discount");
         const maximumPrice = document.querySelector("#maximum-price");
+        const sortOrder = document.querySelector("#sort-order");
         const emptyState = document.querySelector("#empty-state");
-        const visibleLimit = 2;
-        const popupInterval = 3600;
-        const popupDuration = 6600;
+        const feedStatus = document.querySelector("#feed-status");
+        const apiParameter = new URLSearchParams(location.search).get("api");
+        const sorters = {
+            newest: (a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0),
+            "price-asc": (a, b) => Number(a.price || 0) - Number(b.price || 0),
+            "price-desc": (a, b) => Number(b.price || 0) - Number(a.price || 0),
+            "average-desc": (a, b) => Number(b.averagePrice || b.floor || 0) - Number(a.averagePrice || a.floor || 0),
+            "discount-desc": (a, b) => Number(b.discount || 0) - Number(a.discount || 0),
+            "profit-desc": (a, b) => Number(b.profit || 0) - Number(a.profit || 0)
+        };
+        let allOffers = [];
+        let apiBase = "";
+        let requestInProgress = false;
 
-        function applyFilters() {
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.ready();
+            window.Telegram.WebApp.expand();
+        }
+
+        function numberValue(value) {
+            const number = Number(value);
+            return Number.isFinite(number) ? number : 0;
+        }
+
+        function createOfferCard(offer, index) {
+            const card = template.content.firstElementChild.cloneNode(true);
+            const price = numberValue(offer.price);
+            const floor = numberValue(offer.averagePrice || offer.floor);
+            const discount = numberValue(offer.discount);
+            const profit = numberValue(offer.profit || Math.max(floor - price, 0));
+            const details = [
+                `Коллекция: ${offer.collection || "—"}`,
+                `Модель: ${offer.model || "—"}`,
+                `Фон: ${offer.backdrop || "—"}`,
+                `Флор: ${floor > 0 ? `${floor.toFixed(2)} TON` : "нет данных"}`
+            ];
+
+            card.dataset.id = String(offer.id || index);
+            card.dataset.price = String(price);
+            card.dataset.averagePrice = String(floor);
+            card.dataset.discount = String(discount);
+            card.dataset.profit = String(profit);
+            card.dataset.createdAt = String(numberValue(offer.createdAt));
+            card.style.animationDelay = `${Math.min(index * 70, 350)}ms`;
+            card.querySelector(".badge").textContent = `+${discount.toFixed(1)}%`;
+            card.querySelector(".price").textContent = `${price.toFixed(2)} TON`;
+            card.querySelector(".gift-title").textContent = offer.title || offer.collection || "NFT Gift";
+
+            const detailList = card.querySelector(".gift-details");
+            detailList.replaceChildren(...details.map(text => {
+                const item = document.createElement("li");
+                item.textContent = text;
+                return item;
+            }));
+
+            card.querySelector(".profit-value").textContent = `+${profit.toFixed(2)} TON`;
+            card.querySelector(".disclaimer").textContent = offer.demo
+                ? "Демонстрационные данные, не реальное предложение."
+                : "Оценка разницы с флором до комиссий.";
+            return card;
+        }
+
+        function renderOffers() {
             const query = searchInput.value.trim().toLocaleLowerCase("ru");
             const minimum = Number(minimumDiscount.value);
             const maximum = Number(maximumPrice.value);
-            let visibleCount = 0;
+            const matching = allOffers
+                .filter(offer => {
+                    const searchable = [
+                        offer.title,
+                        offer.collection,
+                        offer.model,
+                        offer.backdrop,
+                        offer.number
+                    ].join(" ").toLocaleLowerCase("ru");
+                    return searchable.includes(query)
+                        && numberValue(offer.discount) >= minimum
+                        && numberValue(offer.price) <= maximum;
+                })
+                .sort(sorters[sortOrder.value] || sorters.newest);
 
-            for (const card of feed.children) {
-                const matchesSearch = card.textContent.toLocaleLowerCase("ru").includes(query);
-                const matchesDiscount = Number(card.dataset.discount) >= minimum;
-                const matchesPrice = Number(card.dataset.price) <= maximum;
-                card.hidden = !(matchesSearch && matchesDiscount && matchesPrice);
+            feed.replaceChildren(...matching.map(createOfferCard));
+            emptyState.hidden = matching.length > 0;
+            emptyState.textContent = apiBase && allOffers.length === 0
+                ? "Пока нет доступных лотов."
+                : "По вашему запросу предложений нет.";
+        }
 
-                if (!card.hidden) {
-                    visibleCount += 1;
+        function showApiError(message) {
+            allOffers = [];
+            renderOffers();
+            emptyState.hidden = false;
+            emptyState.textContent = "Не удалось получить лоты. Проверьте соединение с backend.";
+            feedStatus.textContent = message;
+        }
+
+        async function loadLiveOffers() {
+            if (requestInProgress) {
+                return;
+            }
+            requestInProgress = true;
+            try {
+                const response = await fetch(`${apiBase}/api/offers`, { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error(`Backend вернул HTTP ${response.status}`);
                 }
+                const payload = await response.json();
+                if (!payload || !Array.isArray(payload.items)) {
+                    throw new Error("Backend вернул неожиданный формат списка лотов.");
+                }
+                allOffers = payload.items;
+                renderOffers();
+                const updated = payload.updatedAt
+                    ? new Date(payload.updatedAt).toLocaleTimeString("ru-RU")
+                    : "ожидаем обновления";
+                feedStatus.textContent = `TG MRKT · ${allOffers.length} лотов · обновлено ${updated}`;
+            } catch (error) {
+                console.error("Не удалось загрузить предложения:", error);
+                showApiError("Нет соединения с backend.");
+            } finally {
+                requestInProgress = false;
             }
-
-            emptyState.hidden = feed.children.length === 0 || visibleCount > 0;
         }
 
-        function setPanel(panel, button, isOpen) {
-            panel.hidden = !isOpen;
-            button.setAttribute("aria-expanded", String(isOpen));
-        }
-
-        searchToggle.addEventListener("click", () => {
-            const isOpen = searchPanel.hidden;
-            setPanel(filterPanel, filterToggle, false);
-            setPanel(searchPanel, searchToggle, isOpen);
-
-            if (isOpen) {
-                searchInput.focus();
-            }
+        document.querySelector("#search-panel").addEventListener("submit", event => {
+            event.preventDefault();
         });
-
         filterToggle.addEventListener("click", () => {
             const isOpen = filterPanel.hidden;
-            setPanel(searchPanel, searchToggle, false);
-            setPanel(filterPanel, filterToggle, isOpen);
+            filterPanel.hidden = !isOpen;
+            filterToggle.setAttribute("aria-expanded", String(isOpen));
         });
-
-        searchInput.addEventListener("input", applyFilters);
-        minimumDiscount.addEventListener("change", applyFilters);
-        maximumPrice.addEventListener("change", applyFilters);
-
+        searchInput.addEventListener("input", renderOffers);
+        minimumDiscount.addEventListener("change", renderOffers);
+        maximumPrice.addEventListener("change", renderOffers);
+        sortOrder.addEventListener("change", renderOffers);
         document.querySelector("#reset-filters").addEventListener("click", () => {
             minimumDiscount.value = "0";
             maximumPrice.value = "Infinity";
+            sortOrder.value = "newest";
             searchInput.value = "";
-            applyFilters();
+            renderOffers();
         });
 
-        function showOffer() {
-            const card = template.content.firstElementChild.cloneNode(true);
-            feed.append(card);
-
-            while (feed.children.length > visibleLimit) {
-                feed.firstElementChild.remove();
+        if (apiParameter) {
+            try {
+                const parsedApiUrl = new URL(apiParameter);
+                if (parsedApiUrl.protocol !== "https:") {
+                    throw new Error("API URL must use HTTPS.");
+                }
+                apiBase = parsedApiUrl.href.replace(/\/+$/, "");
+                feedStatus.textContent = "Подключаемся к TG MRKT...";
+                loadLiveOffers();
+                window.setInterval(loadLiveOffers, 20000);
+            } catch (error) {
+                console.error("Некорректный адрес backend:", error);
+                showApiError("В адресе API должна использоваться ссылка HTTPS.");
             }
-
-            applyFilters();
-
-            window.setTimeout(() => {
-                card.classList.add("is-leaving");
-                card.addEventListener("animationend", () => card.remove(), { once: true });
-            }, popupDuration);
+        } else {
+            allOffers = demoOffers;
+            feedStatus.textContent = "Демо-режим · данные для примера.";
+            renderOffers();
         }
-
-        window.setTimeout(() => {
-            showOffer();
-            window.setInterval(showOffer, popupInterval);
-        }, 700);
     </script>
 </body>
 </html>
